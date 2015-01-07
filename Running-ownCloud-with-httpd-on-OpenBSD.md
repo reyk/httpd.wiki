@@ -1,4 +1,4 @@
-As some people have asked about running ownCloud with httpd, I installed and tested it. The good news is that the owncloud-7.0.4 package from OpenBSD works with httpd on -current/-5.7beta. 5.6-stable might be possible with some limitations, if you comment out the /owncloud/ path options.
+As some people have asked about running ownCloud with [httpd](http://bsd.plumbing/), I installed and tested it. The good news is that the owncloud-7.0.4 package from OpenBSD works with httpd on -current/-5.7beta. 5.6-stable might be possible with some limitations, if you comment out the /owncloud/ path options.
 
 ## Installing ownCloud on OpenBSD
 
