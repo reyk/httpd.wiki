@@ -98,7 +98,7 @@ For reference, these are the related rules from the examples for nginx:
 The ownCloud App from iOS can access the server without problems. For example, to test it with the default "root" user, open the App and enter your URL and credentials:
 
 * (World): https://myowncloud.example.com/
-* (User): myuser
+* (User): root
 * (Password): ********
 
 The calendar integration works with CalDAV:
