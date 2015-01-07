@@ -9,6 +9,6 @@ It is not based related to the [Apache HTTP Server Project](http://httpd.apache.
 ## Possible names
 
 * OpenBSD httpd
-* bsd.plumbing web server
+* [bsd.plumbing](http://bsd.plumbing) web server
 * relayd's httpd
 * OpenBSD's new httpd
