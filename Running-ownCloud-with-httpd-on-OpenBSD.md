@@ -31,7 +31,7 @@ server "myowncloud.example.com" {
         root "/owncloud"
 
         # First deny access to the specified files
-        # (as a workaround, run 'mkdir -p 0 /var/www/forbidden' first)
+        # (as a workaround, run 'mkdir -m 0 /var/www/forbidden' first)
         location "*/db_structure.xml" {
                 root "/forbidden"
         }
