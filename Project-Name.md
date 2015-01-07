@@ -1,5 +1,3 @@
-# Project Name
-
 This software does not have a fancy name other than httpd.
 
 It is often referred to as _OpenHTTPD_ because there's a tradition in OpenBSD to prepend project names with _Open_. Everyone is free to call it this way, and it will probably make sense for many users, but it is not the official name.
