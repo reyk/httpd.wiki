@@ -66,7 +66,7 @@ server "myowncloud.example.com" {
 
 ## Limitations
 
-The following optional features doesn't seem to be supported:
+The following optional features don't seem to be supported:
 
 * WebFinger
 * EXPIRES headers
