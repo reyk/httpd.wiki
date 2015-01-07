@@ -1,0 +1,91 @@
+httpd has been tested with the owncloud-7.0.4 package on OpenBSD.
+
+## Installing ownCloud on OpenBSD
+
+To install ownCloud, use OpenBSD's package or install it from the ports tree:
+
+    # pkg_add owncloud
+
+Read the installation instructions in _/usr/local/share/doc/pkg-readmes/owncloud-7.0.4_.
+
+## httpd Configuration
+
+Skip the section about nginx(8) and configure _/etc/httpd.conf_ for httpd(8) instead.
+
+<pre>
+server "myowncloud.example.com" {
+        listen on * tls port 443
+
+        # Plan HTTP shouldn't be needed (keep it for cron)
+        listen on 127.0.0.1 port 80
+
+        # Set max upload size to 513M (in bytes)
+        connection max request body 537919488
+
+        root "/owncloud"
+
+        # First deny access to the specified files
+        # (as a workaround, run 'mkdir -p 0 /var/www/forbidden' first)
+        location "*/db_structure.xml" {
+                root "/forbidden"
+        }
+        location "*/.ht*" {
+                root "/forbidden"
+        }
+        location "*/README" {
+                root "/forbidden"
+        }
+        location "*/data" {
+                root "/forbidden"
+        }
+        location "*/config" {
+                root "/forbidden"
+        }
+
+        # If it is accessed as /owncloud
+        location "/owncloud/*.php*" {
+                root { "/owncloud", strip 1 }
+                fastcgi socket "/run/php-fpm.sock"
+        }
+        location "/owncloud/*" {
+                root { "/owncloud", strip 1 }
+        }
+
+        # Any other PHP file
+        location "/*.php*" {
+                fastcgi socket "/run/php-fpm.sock"
+        }
+}
+</pre>
+
+## Limitations
+
+The following optional features doesn't seem to be supported:
+
+* WebFinger
+* EXPIRES headers
+* Customer error pages that are provided by ownCloud
+
+For reference, these are the related rules from the examples for nginx:
+
+<pre>         
+        # No WebFinger possible
+        #rewrite ^/.well-known/host-meta /public.php?service=host-meta last;
+        #rewrite ^/.well-known/host-meta.json /public.php?service=host-meta-jso$
+        #rewrite ^/.well-known/carddav /remote.php/carddav/ redirect;
+        #rewrite ^/.well-known/caldav /remote.php/caldav/ redirect;
+
+        # What does this mean?
+        #rewrite ^(/core/doc/[^\/]+/)$ $1/index.html;
+                
+        # No (optional) EXPIRES headers in httpd
+        #location ~* ^.+\.(jpg|jpeg|gif|bmp|ico|png|css|js|swf)$ {
+        #       expires 30d;
+        #       # Optional: Don't log access to assets
+        #       access_log off;
+        #}
+        
+        # Custom error pages are currently not supported
+        #error_page 403 /core/templates/403.php;
+        #error_page 404 /core/templates/404.php;
+</pre>
