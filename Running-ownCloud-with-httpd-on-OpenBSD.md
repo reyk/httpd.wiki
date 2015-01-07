@@ -14,10 +14,8 @@ Skip the section about nginx(8) and configure _/etc/httpd.conf_ for httpd(8) ins
 
 <pre>
 server "myowncloud.example.com" {
+        listen on * port 80
         listen on * tls port 443
-
-        # Plan HTTP shouldn't be needed (keep it for cron)
-        listen on 127.0.0.1 port 80
 
         # Set max upload size to 513M (in bytes)
         connection max request body 537919488
@@ -89,3 +87,24 @@ For reference, these are the related rules from the examples for nginx:
         #error_page 403 /core/templates/403.php;
         #error_page 404 /core/templates/404.php;
 </pre>
+
+## Run it
+
+    # /etc/rc.d/php_fpm start
+    # /etc/rc.d/httpd start
+
+## Test from iOS
+
+The ownCloud App from iOS can access the server without problems. For example, to test it with the default "root" user, open the App and enter your URL and credentials:
+
+* (World): https://myowncloud.example.com/
+* (User): myuser
+* (Password): ********
+
+The calendar integration works with CalDAV:
+
+* SSL
+* Port: 443
+* Account-URL: https://myowncloud.example.com/remote.php/caldav/principals/root/
+
+
