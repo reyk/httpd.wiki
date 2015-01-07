@@ -1,1 +1,1 @@
-Copyright © 2007-2015 Reyk Floeter
+Copyright © 2015 Reyk Floeter
