@@ -8,6 +8,8 @@ To install ownCloud, use OpenBSD's package or install it from the ports tree:
 
 Read the installation instructions in _/usr/local/share/doc/pkg-readmes/owncloud-7.0.4_.
 
+You don't have to create the symlink from /var/www/htdocs/owncloud to ../owncloud. The following example is for an owncloud-only configuration. Of course, there are other creative ways to restrict it to /owncloud on a server with other content.
+
 ## httpd Configuration
 
 Skip the section about nginx(8) and configure _/etc/httpd.conf_ for httpd(8) instead.
