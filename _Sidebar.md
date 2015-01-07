@@ -1,1 +1,0 @@
-Go to [bsd.plumbing](http://bsd.plumbing/) for more information!
