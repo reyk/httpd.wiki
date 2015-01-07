@@ -15,6 +15,10 @@ You don't have to create the symlink from /var/www/htdocs/owncloud to ../ownclou
 Skip the section about nginx(8) and configure _/etc/httpd.conf_ for httpd(8) instead.
 
 <pre>
+types { 
+        include "/usr/share/misc/mime.types"
+}
+
 server "myowncloud.example.com" {
         listen on * port 80
         listen on * tls port 443
