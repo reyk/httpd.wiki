@@ -1,29 +1,29 @@
-_This is a WIP document for getting a perl CGI application that works under mod_perl_
-
-Please direct questions and feedback to [@AFresh1](https://github.com/afresh1/)
-
 Intro
 =====
 
-A fairly common scenario is running a perl CGI application that has likely been semi-converted to run under [mod_perl](https://perl.apache.org/).  There are a few ways to do this, especially running under OpenBSD.
-
 At the bottom of the page is the full `app.psgi` for bugzilla.
 
+A fairly common situation is running a perl CGI application that has been converted to run under [mod_perl](https://perl.apache.org/).  There are a few ways to do this, especially running under OpenBSD.
+
 1. [slowcgi](http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man8/slowcgi.8) -- The standard way to have a cgi-bin on OpenBSD
-This works great for the C CGI that come with OpenBSD, but there are some downsides for perl CGI. It re-compiles any scripts each time, you have to copy perl and any required libraries and modules into to chroot or run it un-chrooted.
+This works great for the C CGI that come with OpenBSD, but there are some downsides for perl CGI. For example, it re-compiles any scripts each time, you have to copy perl and any required libraries and modules into to chroot or run it un-chrooted.
 
 2. [Plack::App::CGIBin](https://metacpan.org/pod/Plack::App::CGIBin) -- Another way to do the same thing, but possibly more portable to non OpenBSD systems.
 The difference here is that if the CGI is perl it will use [CGI::Compile](https://metacpan.org/pod/CGI::Compile) to load the script the first time it is run and keep it in memory to make subsequent accesses faster.
 
-There are likely others, but this uses a similar method to Plack::App::CGIBin to pre-compile an entire application, load all the required modules and then chroot into a directory and drop privileges. This makes it run faster, although not as fast as a native [Plack](https://metacpan.org/release/Plack) app, and also saves memory due to [Copy on Write](https://en.wikipedia.org/wiki/Copy-on-write).
+There are likely other ways to accomplish this, but the one described here uses a similar method to Plack::App::CGIBin to pre-compile an entire application, load all the required modules and then chroot into a directory and drop privileges. This makes it run faster, although not as fast as a native [Plack](https://metacpan.org/release/Plack) app, and also saves memory due to [Copy on Write](https://en.wikipedia.org/wiki/Copy-on-write).
 
 Getting Started
 ===============
 
-[Bugzilla](https://www.bugzilla.org) is a good example because in order to run persistently it requires both a setup and teardown for each request and has many dependencies.  
+[Bugzilla](https://www.bugzilla.org) is a good example because in order to run persistently it requires both a setup and teardown for each request and has many dependencies, yet has already had the hard work of writing those things done for mod_perl.
+
+This page assumes a basic understanding of perl and plack but will hopefully provide pointers to to enough resources that you can learn enough to be successful.
 
 Requirements
 ============
+
+Apart from the requirements specifically for your application, just running a "Hello World" application in this way requires some modules, all of which are available as OpenBSD packages:
 
 * [CGI::Compile](https://metacpan.org/pod/CGI::Compile) -- Compiles a perl .cgi script into a persistent package.
 * [CGI::Emulate::PSGI](https://metacpan.org/pod/CGI::Emulate::PSGI) -- Turns the compiled cgi into a Plack App
@@ -36,9 +36,11 @@ Requirements
 Pre-loading Modules
 ===================
 
-The first thing we need to do is load the modules that will be needed.  Bugzilla has a lot of requirements, this is a small list, just to get it going.  These were found by running it and seeing the errors that were thrown.
+Because we are going to be [chroot](http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man2/chroot.2)ing into the Bugzilla directory, we need to load all the modules that will be needed before we do.  Bugzilla has a lot of requirements just to get it going with more as you enable additional features. 
 
 There are some other interesting modules that need to be preloaded, but which ones depend on your use case. For example, depending on which `DateTime::TimeZone`s you want to use, you will need to preload those as well as the Plack Handler and related modules you want to use and any database DBD::* modules you will be using.
+
+In our case, some of the modules we learned from the mod_perl handler, while others were trial-and-error, running it and seeing the errors that were thrown.
 
 ``` perl
 # Pre-load required modules for two reasons
@@ -94,7 +96,7 @@ $Bugzilla::extension_packages = Bugzilla::Extension->load_all();
 Loading the CGI scripts
 =======================
 
-Early in the script we `chdir` into the Bugzilla CGI directory so that all the modules and scripts are in the correct relative location.
+Early in the script we `chdir` into the Bugzilla CGI directory so that all the modules and scripts are in the correct relative location.  We find all the cgi scripts that bugzilla uses, ask if they are in use and if so, load them as a Plack application using CGI::Compile and CGI::Emulate::PSGI.
 
 ```perl
 #my $cgi_path = Bugzilla::Constants::bz_locations()->{'cgi_path'};
@@ -124,7 +126,7 @@ foreach my $script (@cgis) {
 Chroot and Dropping Privileges
 ==============================
 
-This is one of the benefits that pre-loading all the modules gets us, the ability to chroot into the `$root` directory where Bugzilla lives and drop root privileges.  In order to do that, you do need to start the app.psgi as root.
+This is one of the benefits that pre-loading all the modules gets us, the ability to chroot into the `$root` directory where Bugzilla lives and drop root privileges.  In order to do that, you need to start app.psgi as root.
 
 
 ```perl
@@ -147,7 +149,7 @@ sub daemonize {
 }
 ```
 
-The last thing in the file, or what loading the file returns, needs to be the Plack app that we want to serve.
+The last thing in the file, what loading the file returns, needs to be the Plack app that we want to serve.
 
 ```perl
 $builder->to_app;
@@ -156,20 +158,15 @@ $builder->to_app;
 Startup and Teardown
 ====================
 
-We write a [Plack middleware](https://metacpan.org/pod/Plack::Middleware) to do the setup and teardown of the script.
-
-Adding it to the Builder like this:
-```perl
-$builder->add_middleware('BugzillaInit');
-```
+Bugzilla needs to execute some code before and after handling the request and Plack provides a very convenient place for this with a [Plack middleware](https://metacpan.org/pod/Plack::Middleware).
 
 Fortunately the mod_perl script for Bugzilla told us what needed to happen, so we just duplicate that around calling `$self->app($env)`.
 
 There are some other important things here that I want to point out. 
 
-* localize `$SIG{__DIE__}` because Plack has its own die handler and I prefer that one to Bugzilla's.
+* localize `$SIG{__DIE__}` because Plack has its own die handler and I prefer that to Bugzilla's.
 * Set `$env->{PATH_INFO}` because for some reason it wasn't set for me although I see the code that is supposed to do it in httpd. 
-* Ignore `$SIG{__TERM__}` because Bugzilla calls `exit` and this seemed to stop it.  I didn't do enough testing to actually prove that though.
+* Ignore `$SIG{__TERM__}` because Bugzilla calls `exit` and this seemed to stop the app from exiting.  I didn't do enough testing to actually prove that though.
 
 ```perl
 package Plack::Middleware::BugzillaInit;
@@ -200,17 +197,23 @@ sub call {
 }
 ```
 
-I put this at the top of the app.psgi file by faking `%INC` to know that it was loaded.
+I put this Middleware at the top of the app.psgi file by faking `%INC` to know that it was loaded.
 
 ```perl
 # Fake that we loaded the Middleware
 $INC{'Plack/Middleware/BugzillaInit.pm'} = 1;
 ```
 
+Added it to the Builder like this:
+
+```perl
+$builder->add_middleware('BugzillaInit');
+```
+
 Patches
 ======
 
-Bugzilla gets the random seed for its RNG from /dev/urandom or /dev/random normally.  On OpenBSD, `rand()` is backed by `arc4random()` so I was able to replace in a good way that so we could chroot.  Probably their entire RNG should just use OpenBSD's `arc4random()` but I didn't do that yet.
+Bugzilla gets the random seed for its RNG from /dev/urandom or /dev/random normally.  On OpenBSD, `rand()` is backed by `arc4random()` so I was able to replace in a good way that so we could chroot.  Probably their entire RNG should just use OpenBSD's `arc4random()` backed `rand()` but I haven't done that yet.
 
 ```diff
 --- Bugzilla/RNG.pm.orig	Sat Feb 14 14:57:38 2015
@@ -232,11 +235,13 @@ With the below `#!` line to run plackup, you can just execute the `app.psgi` dir
 
 `/path/to/bugzilla/app.psgi --proc-title bugzilla-fcgi -s FCGI --socket /run/bugzilla.sock -E deployment`
 
-Unfortunately you can't use the FCGI `-D` daemonize setting because we no longer have access to /dev/null to reopen STDIN and STDOUT.  That could become part of the above `daemonize` subroutine but the OpenBSD rc system does a fine just of redirecting the output for us.
+Unfortunately you can't use the FCGI `-D` daemonize setting because we no longer have access to /dev/null to reopen STDIN and STDOUT.  That could become part of the above `daemonize` subroutine but the OpenBSD rc system does a fine job of redirecting the output for us.
 
 
 All together app.psgi
 =====================
+
+This assumes Bugzilla is in /var/www/bugzilla/.
 
 ```perl
 #!/usr/bin/env plackup
@@ -465,3 +470,6 @@ server "default" {
         root "/bugzilla"
 }
 ```
+
+
+Please direct questions and feedback to [@AFresh1](https://github.com/afresh1/)
