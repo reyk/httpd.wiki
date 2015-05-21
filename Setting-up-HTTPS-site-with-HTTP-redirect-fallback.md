@@ -1,3 +1,5 @@
+This guide assumes that you are using `httpd` version that comes with OpenBSD 5.7.
+
 To setup HTTPS website with HTTP redirect fallback, put that in your `httpd.conf`:
 
 ```
