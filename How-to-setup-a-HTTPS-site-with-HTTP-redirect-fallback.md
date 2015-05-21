@@ -1,7 +1,7 @@
 To setup HTTPS website with HTTP redirect fallback, put that in your `httpd.conf`:
 
 ```
-domain="yegortimoschenko.com"
+domain="yourdomain.com"
 ext_if="egress"
 
 server $domain {
