@@ -85,9 +85,6 @@ The following optional features are not supported:
 * `Expires` headers (if you do need that, use [relayd(8)][] instead)
 * Custom error pages
 
-Custom error pages and `Expires` headers could be achieved by [relayd(8)][],
-but usually you don't need them. 
-
 ## Run it
 
     # /etc/rc.d/php_fpm start
