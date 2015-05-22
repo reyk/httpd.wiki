@@ -1,5 +1,5 @@
-This guide assumes you are using `httpd` version that comes with OpenBSD 5.7 or higher.
-OpenBSD 5.6 doesn't support `redirect` and `block` directives.
+This guide assumes you are using [httpd(8)][] version that comes with OpenBSD 5.7 or higher.
+OpenBSD 5.6 version doesn't support `redirect` and `block` directives.
 
 ## Installing ownCloud on OpenBSD
 
