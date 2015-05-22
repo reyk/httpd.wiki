@@ -29,7 +29,7 @@ And then install the matching php-fpm package:
 Read the installation instructions in _/usr/local/share/doc/pkg-readmes/owncloud-7.0.4_.
 Mind that version number in the path above (in this case, 7.0.4) may differ.
 
-## httpd configuration
+## [httpd(8)][] configuration
 
 Skip the section about [nginx(8)][] and configure _/etc/httpd.conf_ for httpd(8) instead.
 Put this in your _/etc/httpd.conf_:
