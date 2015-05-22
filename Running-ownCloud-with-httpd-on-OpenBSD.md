@@ -98,7 +98,7 @@ directive (or append to it) in _/etc/rc.conf.local_:
 ## Test from iOS
 
 The ownCloud App from iOS can access the server without problems. For example, to test it
-with the default "root" user, open the App and enter your URL and credentials:
+with the default `root` user, open the app and enter your URL and credentials:
 
 * (World): https://owncloud.example.com/
 * (User): root
@@ -108,7 +108,7 @@ The calendar integration works with CalDAV:
 
 * SSL
 * Port: 443
-* Account-URL: https://owncloud.example.com/remote.php/caldav/principals/root/
+* URL: https://owncloud.example.com/remote.php/caldav/principals/root/
 
 [chroot(2)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man2/chroot.2
 [httpd(8)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man8/httpd.8
