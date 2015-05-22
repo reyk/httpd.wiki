@@ -31,22 +31,11 @@ server "myowncloud.example.com" {
         root "/owncloud"
 
         # First deny access to the specified files
-        # (as a workaround, run 'mkdir -m 0 /var/www/forbidden' first)
-        location "*/db_structure.xml" {
-                root "/forbidden"
-        }
-        location "*/.ht*" {
-                root "/forbidden"
-        }
-        location "*/README" {
-                root "/forbidden"
-        }
-        location "*/data" {
-                root "/forbidden"
-        }
-        location "*/config" {
-                root "/forbidden"
-        }
+        location "*/db_structure.xml" { block }
+        location "*/.ht*"             { block }
+        location "*/README"           { block }
+        location "*/data*"            { block }
+        location "*/config*"          { block }
 
         # If it is accessed as /owncloud
         location "/owncloud/*.php*" {
