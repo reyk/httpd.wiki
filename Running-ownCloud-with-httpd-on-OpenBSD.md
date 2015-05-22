@@ -77,16 +77,19 @@ server "owncloud.example.com" {
 }
 ```
 
-Mind that it relies on certificate path being _/etc/ssl/server.crt_ and key path being _/etc/ssl/private/server.key_. If you want to customize paths, provide them in a separate `tls` block inside the second directive:
+Mind that it relies on certificate path being _/etc/ssl/server.crt_ and key path being _/etc/ssl/private/server.key_. If you want to customize paths, provide them in a separate `tls` block inside the `server` directive:
 
 ```
-server $domain {
+server "owncloud.example.com" {
+        listen on $ext_if port 80
         listen on $ext_if tls port 443
 
         tls {
             certificate "/etc/ssl/example.crt"
             key "/etc/ssl/private/example.key"
         }
+        
+        # ...
 }
 ```
 
