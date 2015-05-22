@@ -7,8 +7,8 @@ Install it from the ports tree or use a prebuilt package:
 
     # pkg_add owncloud
 
-Then install PHP-FPM as it doesn't come with previous package. First
-find out your PHP version:
+Then install PHP-FPM as it doesn't come with previous package.
+First find out your PHP version:
 
     $ pkg_info -I php
     php-5.5.22  server-side HTML-embedded scripting language
@@ -31,7 +31,7 @@ Mind that version number in the path above (in this case, 7.0.4) may differ.
 
 ## [httpd(8)][] configuration
 
-Skip the section about [nginx(8)][] and configure _/etc/httpd.conf_ for httpd(8) instead.
+Skip the section about [nginx(8)][] and configure _/etc/httpd.conf_ for [httpd(8)][] instead.
 Put this in your _/etc/httpd.conf_:
 
 ```
@@ -45,13 +45,14 @@ ext_if="egress"
 owncloud_dir="/owncloud"
 
 # URI prefix path to get to ownCloud on your site.
-# If it is the only thing you will run on your site,
-# I suggest you to use / instead:
-owncloud_uri="/owncloud"
+# Change it from / to something like /owncloud
+# if it is not the only thing you're going to run
+# on a given domain:
+owncloud_uri="/"
 
 types { include "/usr/share/misc/mime.types" }
 
-server "example.com" {
+server "owncloud.example.com" {
         listen on $ext_if port 80
         listen on $ext_if tls port 443
 
@@ -80,9 +81,12 @@ server "example.com" {
 
 The following optional features are not supported:
 
-* WebFinger
-* EXPIRES headers (use [relayd(8)][] instead)
+* [WebFinger](http://en.wikipedia.org/wiki/WebFinger)
+* `Expires` headers (if you do need that, use [relayd(8)][] instead)
 * Custom error pages
+
+Custom error pages and `Expires` headers could be achieved by [relayd(8)][],
+but usually you don't need them. 
 
 ## Run it
 
@@ -96,9 +100,10 @@ directive (or append to it) in _/etc/rc.conf.local_:
 
 ## Test from iOS
 
-The ownCloud App from iOS can access the server without problems. For example, to test it with the default "root" user, open the App and enter your URL and credentials:
+The ownCloud App from iOS can access the server without problems. For example, to test it
+with the default "root" user, open the App and enter your URL and credentials:
 
-* (World): https://example.com/
+* (World): https://owncloud.example.com/
 * (User): root
 * (Password): ********
 
@@ -106,8 +111,9 @@ The calendar integration works with CalDAV:
 
 * SSL
 * Port: 443
-* Account-URL: https://example.com/remote.php/caldav/principals/root/
+* Account-URL: https://owncloud.example.com/remote.php/caldav/principals/root/
 
-[httpd(8)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man8/httpd.8?query=httpd&sec=8
-[nginx(8)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-5.6/man8/nginx.8?query=nginx&sec=8&manpath=OpenBSD%2d5%2e6
-[relayd(8)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man8/relayd.8?query=relayd&sec=8
+[chroot(2)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man2/chroot.2
+[httpd(8)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man8/httpd.8
+[nginx(8)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-5.6/man8/nginx.8
+[relayd(8)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man8/relayd.8
