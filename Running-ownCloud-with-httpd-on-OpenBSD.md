@@ -77,6 +77,21 @@ server "owncloud.example.com" {
 }
 ```
 
+Mind that it relies on certificate path being _/etc/ssl/server.crt_ and key path being _/etc/ssl/private/server.key_. If you want to customize paths, provide them in a separate tls block inside the second directive:
+
+server $domain {
+        listen on $ext_if tls port 443
+
+        tls {
+            certificate "/etc/ssl/example.crt"
+            key "/etc/ssl/private/example.key"
+        }
+}
+
+[See another guide][http-fallback] if you want HTTP version to redirect to HTTPS version.
+
+[http-fallback]: https://github.com/reyk/httpd/wiki/Setting-up-HTTPS-site-with-HTTP-redirect-fallback
+
 ## Limitations
 
 The following optional features are not supported:
@@ -85,7 +100,7 @@ The following optional features are not supported:
 * `Expires` headers (if you do need that, use [relayd(8)][] instead)
 * Custom error pages
 
-## Run it
+## Running
 
     # /etc/rc.d/php_fpm start
     # /etc/rc.d/httpd start
@@ -95,20 +110,25 @@ directive (or append to it) in _/etc/rc.conf.local_:
 
     pkg_scripts="php_fpm httpd"
 
-## Test from iOS
+## Using from iOS
 
-The ownCloud App from iOS can access the server without problems. For example, to test it
+iOS ownCloud app can access the server without problems. For example, to test it
 with the default `root` user, open the app and enter your URL and credentials:
 
-* (World): https://owncloud.example.com/
-* (User): root
-* (Password): ********
+* World: https://owncloud.example.com/
+* User: root
+* Password: ********
 
-The calendar integration works with CalDAV:
+The calendar integration works with CalDAV. Use [some guide][caldav-guide]
+to set it up. Credentials are as follows:
 
-* SSL
-* Port: 443
 * URL: https://owncloud.example.com/remote.php/caldav/principals/root/
+* User: root
+* Password: ********
+* Port: 443
+* SSL
+
+[caldav-guide]: http://www.imore.com/how-to-setup-calendar-accounts-using-caldav-iphone-ipad
 
 [chroot(2)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man2/chroot.2
 [httpd(8)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man8/httpd.8
