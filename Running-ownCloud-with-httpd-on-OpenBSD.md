@@ -1,100 +1,104 @@
-As some people have asked about running ownCloud with [httpd](http://bsd.plumbing/), I installed and tested it. The good news is that the owncloud-7.0.4 package from OpenBSD works with httpd on -current/-5.7beta. 5.6-stable might be possible with some limitations, if you comment out the /owncloud/ path options.
+This guide assumes you are using `httpd` version that comes with OpenBSD 5.7 or higher.
+OpenBSD 5.6 doesn't support `redirect` and `block` directives.
 
 ## Installing ownCloud on OpenBSD
 
-To install ownCloud, use OpenBSD's package or install it from the ports tree:
+Install it from the ports tree or use a prebuilt package:
 
     # pkg_add owncloud
 
+Then install PHP-FPM as it doesn't come with previous package. First
+find out your PHP version:
+
+    $ pkg_info -I php
+    php-5.5.22  server-side HTML-embedded scripting language
+
+And then install the matching php-fpm package:
+
+    # pkg_add php-fpm
+    quirks-2.54 signed on 2015-03-09T11:04:08Z
+    Ambiguous: choose package for php-fpm
+    a       0: <None>
+            1: php-fpm-5.3.29p1
+            2: php-fpm-5.4.38
+            3: php-fpm-5.5.22
+            4: php-fpm-5.6.5
+    Your choice: 3
+    php-fpm-5.5.22: ok
+
 Read the installation instructions in _/usr/local/share/doc/pkg-readmes/owncloud-7.0.4_.
+Mind that version number in the path above (in this case, 7.0.4) may differ.
 
-You don't have to create the symlink from /var/www/htdocs/owncloud to ../owncloud. The following example is for an owncloud-only configuration. Of course, there are other creative ways to restrict it to /owncloud on a server with other content.
+## httpd configuration
 
-## httpd Configuration
+Skip the section about [nginx(8)][] and configure _/etc/httpd.conf_ for httpd(8) instead.
+Put this in your _/etc/httpd.conf_:
 
-Skip the section about nginx(8) and configure _/etc/httpd.conf_ for httpd(8) instead.
+```
+# IP or device to listen on. You can use * to listen on all devices.
+# egress is an alias for the default route interface.
+ext_if="egress"
 
-**NOTE: THE FOLLOWING CONFIGURATION RESULTED FROM AN INITIAL TEST. USE WITH CAUTION.**
+# Root directory with respect to httpd chroot(2) directory,
+# which is /var/www by default. If you installed ownCloud
+# from package, it should be /var/www/owncloud. It means:
+owncloud_dir="/owncloud"
 
-<pre>
-types { 
-        include "/usr/share/misc/mime.types"
-}
+# URI prefix path to get to ownCloud on your site.
+# If it is the only thing you will run on your site,
+# I suggest you to use / instead:
+owncloud_uri="/owncloud"
 
-server "myowncloud.example.com" {
-        listen on * port 80
-        listen on * tls port 443
+types { include "/usr/share/misc/mime.types" }
+
+server "example.com" {
+        listen on $ext_if port 80
+        listen on $ext_if tls port 443
 
         # Set max upload size to 513M (in bytes)
         connection max request body 537919488
 
-        root "/owncloud"
-
         # First deny access to the specified files
-        location "*/db_structure.xml" { block }
-        location "*/.ht*"             { block }
-        location "*/README"           { block }
-        location "*/data*"            { block }
-        location "*/config*"          { block }
+        location "$owncloud_uri/db_structure.xml" { block }
+        location "$owncloud_uri/.ht*"             { block }
+        location "$owncloud_uri/README"           { block }
+        location "$owncloud_uri/data*"            { block }
+        location "$owncloud_uri/config*"          { block }
 
-        # If it is accessed as /owncloud
-        location "/owncloud/*.php*" {
-                root { "/owncloud", strip 1 }
+        location "$owncloud_uri/*.php*" {
+                root { $owncloud_dir, strip 1 }
                 fastcgi socket "/run/php-fpm.sock"
         }
-        location "/owncloud/*" {
-                root { "/owncloud", strip 1 }
-        }
 
-        # Any other PHP file
-        location "/*.php*" {
-                fastcgi socket "/run/php-fpm.sock"
+        location "$owncloud_root_uri/*" {
+                root { $owncloud_dir, strip 1 }
         }
 }
-</pre>
+```
 
 ## Limitations
 
-The following optional features don't seem to be supported:
+The following optional features are not supported:
 
 * WebFinger
-* EXPIRES headers
-* Customer error pages that are provided by ownCloud
-
-For reference, these are the related rules from the examples for nginx:
-
-<pre>         
-        # No WebFinger possible
-        #rewrite ^/.well-known/host-meta /public.php?service=host-meta last;
-        #rewrite ^/.well-known/host-meta.json /public.php?service=host-meta-jso$
-        #rewrite ^/.well-known/carddav /remote.php/carddav/ redirect;
-        #rewrite ^/.well-known/caldav /remote.php/caldav/ redirect;
-
-        # What does this mean?
-        #rewrite ^(/core/doc/[^\/]+/)$ $1/index.html;
-                
-        # No (optional) EXPIRES headers in httpd
-        #location ~* ^.+\.(jpg|jpeg|gif|bmp|ico|png|css|js|swf)$ {
-        #       expires 30d;
-        #       # Optional: Don't log access to assets
-        #       access_log off;
-        #}
-        
-        # Custom error pages are currently not supported
-        #error_page 403 /core/templates/403.php;
-        #error_page 404 /core/templates/404.php;
-</pre>
+* EXPIRES headers (use [relayd(8)][] instead)
+* Custom error pages
 
 ## Run it
 
     # /etc/rc.d/php_fpm start
     # /etc/rc.d/httpd start
 
+Don't forget to start them on boot. To do that, add the following
+directive (or append to it) in _/etc/rc.conf.local_:
+
+    pkg_scripts="php_fpm httpd"
+
 ## Test from iOS
 
 The ownCloud App from iOS can access the server without problems. For example, to test it with the default "root" user, open the App and enter your URL and credentials:
 
-* (World): https://myowncloud.example.com/
+* (World): https://example.com/
 * (User): root
 * (Password): ********
 
@@ -102,6 +106,8 @@ The calendar integration works with CalDAV:
 
 * SSL
 * Port: 443
-* Account-URL: https://myowncloud.example.com/remote.php/caldav/principals/root/
+* Account-URL: https://example.com/remote.php/caldav/principals/root/
 
-
+[httpd(8)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man8/httpd.8?query=httpd&sec=8
+[nginx(8)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-5.6/man8/nginx.8?query=nginx&sec=8&manpath=OpenBSD%2d5%2e6
+[relayd(8)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man8/relayd.8?query=relayd&sec=8
