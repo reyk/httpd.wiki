@@ -79,6 +79,7 @@ server "owncloud.example.com" {
 
 Mind that it relies on certificate path being _/etc/ssl/server.crt_ and key path being _/etc/ssl/private/server.key_. If you want to customize paths, provide them in a separate tls block inside the second directive:
 
+```
 server $domain {
         listen on $ext_if tls port 443
 
@@ -87,6 +88,7 @@ server $domain {
             key "/etc/ssl/private/example.key"
         }
 }
+```
 
 [See another guide][http-fallback] if you want HTTP version to redirect to HTTPS version.
 
