@@ -35,7 +35,7 @@ Skip the section about [nginx(8)][] and configure _/etc/httpd.conf_ for [httpd(8
 Put this in your _/etc/httpd.conf_:
 
 ```
-# IP or device to listen on. You can use * to listen on all devices.
+# IP or interface to listen on. You can use * to listen on all interfaces.
 # egress is an alias for the default route interface.
 ext_if="egress"
 
