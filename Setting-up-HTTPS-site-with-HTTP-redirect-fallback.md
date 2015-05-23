@@ -3,14 +3,15 @@ This guide assumes that you are using `httpd` version that comes with OpenBSD 5.
 To setup HTTPS website with HTTP redirect fallback, put that in your `httpd.conf`:
 
 ```
+domain="yourdomain.com"
 ext_if="egress"
 
-server "yourdomain.com" {
+server $domain {
         listen on $ext_if port 80
-        block return 301 "https://yourdomain.com$REQUEST_URI"
+        block return 301 "https://$SERVER_NAME$REQUEST_URI"
 }
 
-server "yourdomain.com" {
+server $domain {
         listen on $ext_if tls port 443
 }
 ```
