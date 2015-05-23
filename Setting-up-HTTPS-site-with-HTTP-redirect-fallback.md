@@ -19,7 +19,7 @@ server $domain {
 Mind that it relies on certificate path being `/etc/ssl/server.crt` and key path being `/etc/ssl/private/server.key`. If you want to customize paths, provide them in a separate `tls` block inside the second directive:
 
 ```
-server "yourdomain.com" {
+server $domain {
         listen on $ext_if tls port 443
 
         tls {
