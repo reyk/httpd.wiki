@@ -5,7 +5,7 @@ To setup HTTPS website with HTTP redirect fallback, put that in your `httpd.conf
 ```
 ext_if="egress"
 
-server $domain {
+server "yourdomain.com" {
         listen on $ext_if port 80
         block return 301 "https://yourdomain.com$REQUEST_URI"
 }
