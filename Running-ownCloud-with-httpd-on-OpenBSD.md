@@ -39,17 +39,6 @@ Put this in your _/etc/httpd.conf_:
 # egress is an alias for the default route interface.
 ext_if="egress"
 
-# Root directory with respect to httpd chroot(2) directory,
-# which is /var/www by default. If you installed ownCloud
-# from package, it should be /var/www/owncloud. It means:
-owncloud_dir="/owncloud"
-
-# URI prefix path to get to ownCloud on your site.
-# Change it from / to something like /owncloud
-# if it is not the only thing you're going to run
-# on a given domain:
-owncloud_uri="/"
-
 types { include "/usr/share/misc/mime.types" }
 
 server "owncloud.example.com" {
@@ -60,19 +49,19 @@ server "owncloud.example.com" {
         connection max request body 537919488
 
         # First deny access to the specified files
-        location "$owncloud_uri/db_structure.xml" { block }
-        location "$owncloud_uri/.ht*"             { block }
-        location "$owncloud_uri/README"           { block }
-        location "$owncloud_uri/data*"            { block }
-        location "$owncloud_uri/config*"          { block }
+        location "/db_structure.xml" { block }
+        location "/.ht*"             { block }
+        location "/README"           { block }
+        location "/data*"            { block }
+        location "/config*"          { block }
 
-        location "$owncloud_uri/*.php*" {
-                root { $owncloud_dir, strip 1 }
+        location "/*.php*" {
+                root { "/owncloud", strip 1 }
                 fastcgi socket "/run/php-fpm.sock"
         }
 
-        location "$owncloud_root_uri/*" {
-                root { $owncloud_dir, strip 1 }
+        location "/*" {
+                root { "/owncloud", strip 1 }
         }
 }
 ```
