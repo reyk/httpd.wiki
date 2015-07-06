@@ -91,7 +91,7 @@ server "owncloud.example.com" {
 The following optional features are not supported:
 
 * [WebFinger](http://en.wikipedia.org/wiki/WebFinger)
-* `Expires` headers (if you do need that, use [relayd(8)][] instead)
+* `Expires` headers (use [relayd(8)][] if you do need that)
 * Custom error pages
 
 ## Running
