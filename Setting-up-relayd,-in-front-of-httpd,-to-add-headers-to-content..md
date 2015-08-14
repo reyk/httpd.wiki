@@ -18,7 +18,7 @@ http protocol "http" {
 relay "www" {
     listen on $ext_ip port 80
     protocol "http"
-    forward to <local> port 8080  check tcp
+    forward to <local> port 8080 check tcp
 }
 ```
 
