@@ -77,7 +77,7 @@ ext_ip = "123.456.789.0"
 server "www.example.com" {
     alias "example.com"
     listen on $ext_ip port 80
-    block return 301 "https://example.com$DOCUMENT_URI"
+    block return 301 "https://www.example.com$DOCUMENT_URI"
 }
 
 server "example.com" {
