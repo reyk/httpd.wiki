@@ -1,4 +1,10 @@
-## Example 1: http traffic on external ip relayed to localhost and served with a header set.
+## IMPORTANT
+
+Please read [this issue on Github](https://github.com/reyk/httpd/issues/39) and [this thread on the misc@ openbsd mailing list](https://marc.info/?l=openbsd-misc&m=143743303918019&w=2) if you are planning on using `relayd` to add headers for `httpd` in production deployments.
+
+---
+
+### Example 1: http traffic on external ip relayed to localhost and served with a header set.
 
 This is an example config to set up `relayd` to handle incoming http traffic on port 80 and redirect it to `httpd` on localhost port 8080 on the same machine and add a 'Cache-Control:' header.
 
@@ -42,7 +48,7 @@ server "example.com" {
 
 (The above `httpd.conf` assumes you want to redirect `www.example.com` to `example.com`. You can do the opposite if you wish.)
 
-## Example 2: http traffic on external ip redirected to https on external ip, relayed to http on localhost port 8082 and served with a header set.
+### Example 2: http traffic on external ip redirected to https on external ip, relayed to http on localhost port 8082 and served with a header set.
 
 This example uses `httpd` to listen for incoming http traffic on port 80, redirect it to the external port 443 where `relayd` will relay it - using tls acceleration - to localhost port 8082.
 
