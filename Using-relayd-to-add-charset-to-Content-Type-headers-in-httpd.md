@@ -1,7 +1,7 @@
 Using the same example on [this wiki page](https://github.com/reyk/httpd/wiki/Using-relayd-to-add-Cache-Control-headers-to-httpd-traffic/_edit) we can add the following lines to add `charset=UTF-8` to the `Content-Type` header:
 
 ```
-match request path "*/*.html" tag "html"
+match request path "*.html" tag "html"
 match response tagged "html" header set "Content-Type" value "text/html; charset=UTF-8"
 ```
 
@@ -17,7 +17,7 @@ ext_ip = "123.456.789.0"
 
 http protocol "http" {
     tcp { nodelay, sack, socket buffer 65536, backlog 100 }
-    match request path "*/*.html" tag "html"
+    match request path "*.html" tag "html"
     match response tagged "html" header set "Content-Type" value "text/html; charset=UTF-8"
     match response header set "Cache-Control" value "max-age=1814400"
     return error
