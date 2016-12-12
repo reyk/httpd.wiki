@@ -104,6 +104,11 @@ directive (or append to it) in _/etc/rc.conf.local_:
 
     pkg_scripts="php_fpm httpd"
 
+## Using from Android
+
+The Android owncloud app has a known problem with not downloading files with chunked encoding, which httpd uses.
+(Tracked as [issue #1128](https://github.com/owncloud/android/issues/1128).)
+
 ## Using from iOS
 
 iOS ownCloud app can access the server without problems. For example, to test it
