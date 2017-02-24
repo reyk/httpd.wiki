@@ -127,6 +127,15 @@ to set it up. Credentials are as follows:
 * Port: 443
 * SSL
 
+## Installing Owncloud using Puppet
+
+Owncloud on OpenBSD now can be installed using Puppet and a single manifest.
+
+Vagrantfile is also provided.
+* URL: https://github.com/kmonticolo/OpenBSD-owncloud-puppet
+
+
+
 [caldav-guide]: http://www.imore.com/how-to-setup-calendar-accounts-using-caldav-iphone-ipad
 
 [chroot(2)]: http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man2/chroot.2
