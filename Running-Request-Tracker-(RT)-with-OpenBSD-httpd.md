@@ -9,8 +9,9 @@ Yes, I know, there's an _rt_ package in ports.  Unfortunately, it seems it uses 
        # ftp https://download.bestpractical.com/pub/rt/release/rt-4.4.1.tar.gz
        # pkg_add mariadb_server p5-DBD-mysql p5-Crypt-SSLeay p5-LWP-Protocol-https p5-File-Which p5-Crypt-X509 p5-String-ShellQuote p5-HTML-Mason-PSGIHandler p5-URI p5-CGI-PSGI p5-Data-ICal p5-JSON p5-IPC-Run3 p5-CGI p5-Net-IP p5-HTML-Quoted p5-XML-RSS p5-Text-Password-Pronounceable p5-DateTime-Locale p5-Locale-Maketext-Lexicon p5-Role-Basic p5-Module-Refresh p5-HTML-Mason p5-HTTP-Message p5-Symbol-Global-Name p5-MIME-Types p5-Data-GUID p5-Regexp-Common p5-DateTime-Format-Natural p5-Regexp-IPv6 p5-Text-Quoted p5-HTML-FormatText-WithLinks-AndTables p5-Module-Versions-Report p5-DBIx-SearchBuilder p5-Text-Template p5-CSS-Squish p5-Tree-Simple p5-DBI p5-Log-Dispatch p5-Crypt-Eksblowfish p5-HTML-RewriteAttributes p5-Date-Extract p5-Apache-Session p5-Universal-require p5-Scope-Upper p5-HTML-Scrubber p5-HTML-FormatText-WithLinks p5-DateTime p5-Devel-GlobalDestruction p5-CGI-Emulate-PSGI p5-Text-Wrapper p5-Convert-Color p5-Email-Address p5-Regexp-Common-net-CIDR p5-Net-CIDR p5-Text-WikiFormat p5-List-MoreUtils p5-Email-Address-List p5-File-ShareDir p5-Devel-StackTrace p5-Plack p5-Locale-Maketext-Fuzzy p5-Module-Pluggable p5-Convert-ASN1 p5-Data-UUID
 
-   You can install the client only if the database will be on another server.  If so, skip to step 5.
+   You can install the client only if the database will be on another server.  If so, skip the next section.
 
+## Prepare the Database ##
 2. Run `mysql_install_db` to initialise the databases.
 
 3. Start the MariaDB server and begin securing.
@@ -20,6 +21,7 @@ Yes, I know, there's an _rt_ package in ports.  Unfortunately, it seems it uses 
 
 4. Press enter when asked for your current password, enter a password when asked and agree to the changes the script wants to make.
 
+## Prepare to Install ##
 5. Unpack the software.
 
        # tar zxvf rt-4.4.1.tar.gz
@@ -34,6 +36,8 @@ Yes, I know, there's an _rt_ package in ports.  Unfortunately, it seems it uses 
 9. Type `make fixdeps` to bring in missing dependencies.  Go watch a movie or something - this will take some time.
 
 10. Once complete, type `make testdeps` to ensure that all dependencies are met.  It will say "All dependencies have been found."
+
+## Install and Configure ##
 
 11. Install the software by typing `make install`.
 
