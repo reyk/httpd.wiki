@@ -28,7 +28,7 @@ relay "www" {
 
 And here's what `httpd.conf` might look like:
 
-````
+```
 # /etc/httpd.conf
 
 server "www.example.com" {
@@ -71,7 +71,7 @@ relay "tlsforward" {
 
 And a corresponding `httpd.conf` might look like:
 
-````
+```
 # /etc/httpd.conf
 
 ext_ip = "123.456.789.0"
