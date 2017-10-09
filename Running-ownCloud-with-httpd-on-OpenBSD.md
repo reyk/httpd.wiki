@@ -1,7 +1,7 @@
 This guide assumes you are using [httpd(8)][] version that comes with OpenBSD 5.7 or higher.
 OpenBSD 5.6 version doesn't support `redirect` and `block` directives.
 
-## Installing ownCloud on OpenBSD
+## Installing ownCloud (or Nextcloud) on OpenBSD
 
 Install it from the ports tree or use a prebuilt package:
 
@@ -44,6 +44,8 @@ types { include "/usr/share/misc/mime.types" }
 server "owncloud.example.com" {
         listen on $ext_if port 80
         listen on $ext_if tls port 443
+        directory index "index.php"
+        root "/owncloud"
 
         # Set max upload size to 513M (in bytes)
         connection max request body 537919488
@@ -56,12 +58,7 @@ server "owncloud.example.com" {
         location "/config*"          { block }
 
         location "/*.php*" {
-                root { "/owncloud", strip 1 }
                 fastcgi socket "/run/php-fpm.sock"
-        }
-
-        location "/*" {
-                root { "/owncloud", strip 1 }
         }
 }
 ```
