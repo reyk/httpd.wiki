@@ -1,6 +1,3 @@
-This guide assumes you are using [httpd(8)][] version that comes with OpenBSD 5.7 or higher.
-OpenBSD 5.6 version doesn't support `redirect` and `block` directives.
-
 ## Installing ownCloud (or Nextcloud) on OpenBSD
 
 Install it from the ports tree or use a prebuilt package:
