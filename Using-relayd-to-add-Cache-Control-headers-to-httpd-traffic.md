@@ -1,4 +1,3 @@
-Note: I had some difficulties running `relayd` under OpenBSD 5.7 -release: it would occasionally die. If you are running 5.7 -release I suggest that you either update to 5.7 -stable, at a minimum, or upgrade to 5.8 -release. `relayd` has run perfectly for me on 5.8 -release.
 
 ## Example 1: http traffic on external ip relayed to localhost and served with a header set.
 
