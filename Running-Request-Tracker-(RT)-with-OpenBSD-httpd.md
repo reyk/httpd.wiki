@@ -14,8 +14,8 @@ This guide makes the following assumptions:
 ## Get what you need ##
 1. Download the software - RT and the MariaDB server, as well as all of the prerequisites available in packages.
 
-       # ftp https://download.bestpractical.com/pub/rt/release/rt-4.4.4.tar.gz
-       # pkg_add mariadb_server p5-DBD-mysql p5-Crypt-SSLeay p5-LWP-Protocol-https \
+       $ ftp https://download.bestpractical.com/pub/rt/release/rt-4.4.4.tar.gz
+       $ doas pkg_add mariadb_server p5-DBD-mysql p5-Crypt-SSLeay p5-LWP-Protocol-https \
          p5-File-Which p5-Crypt-X509 p5-String-ShellQuote p5-HTML-Mason-PSGIHandler \
          p5-URI p5-CGI-PSGI p5-Data-ICal p5-JSON p5-IPC-Run3 p5-CGI p5-Net-IP \
          p5-HTML-Quoted p5-XML-RSS p5-Text-Password-Pronounceable p5-DateTime-Locale \
@@ -38,20 +38,20 @@ This guide makes the following assumptions:
    You can skip the MariaDB server package if the database will be on another server.  If so, skip the next section.
 
 ## Prepare the Database ##
-2. Run `mysql_install_db` to initialise the databases.
+2. Run `doas mysql_install_db` to initialise the databases.
 
 3. Start the MariaDB server and begin securing.
 
-       # /etc/rc.d/mysqld start
-       # mysql_secure_installation
+       $ doas /etc/rc.d/mysqld start
+       $ doas mysql_secure_installation
 
 4. Press enter when asked for your current password, enter a password when asked and agree to the changes the script wants to make.
 
 ## Prepare to Install ##
 5. Unpack the software.
 
-       # tar zxvf rt-4.4.4.tar.gz
-       # cd rt-4.4.4
+       $ tar zxvf rt-4.4.4.tar.gz
+       $ cd rt-4.4.4
 
 6. Run `./configure` to configure RT with defaults.  Doing so will install all of the files in /opt/rt4.  Use the `--prefix` option to change this, but the guide will assume you're using the default.
 
@@ -59,11 +59,11 @@ This guide makes the following assumptions:
 
 ## Install and Configure ##
 
-9. Install the software by typing `make install`.
+9. Install the software by typing `doas make install`.
 
 10. Once installation is complete, start a temporary web server for the software.  It will not fork.
 
-        # /opt/rt4/sbin/rt-server
+        $ doas /opt/rt4/sbin/rt-server
 
 11. Log into a web browser and follow the installation process.  Once complete, hit Ctrl+C to shut down the temporary web server.
 
@@ -75,6 +75,16 @@ This guide makes the following assumptions:
         0 0 * * * root /opt/rt4/sbin/rt-externalize-attachments
 
 13. TODO: Redirect email from smtpd to MailGate.
+    
+    If you run a third party mail system you wish to use, `doas pkg_add fetchmail` and pipe the emails into `rt-mailgate` with the following `.fetchmailrc`:
+
+        set logfile /opt/rt4/var/fetchmail.log
+        set pidfile /opt/rt4/var/fetchmail.pid
+        poll domain.com.au via 172.19.1.6 with proto IMAP
+                auth password
+                user "username" password "Not4U2C!" mda "/opt/rt4/bin/rt-mailgate --queue Support --action correspond --url http://rt.domain.com.au"
+                options folder Inbox ssl keep
+
 
 14. TODO: Add execution script for FastCGI handler
 
