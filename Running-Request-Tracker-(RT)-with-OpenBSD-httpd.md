@@ -88,4 +88,22 @@ This guide makes the following assumptions:
 
 14. TODO: Add execution script for FastCGI handler
 
-15. TODO: Add httpd.conf lines for RT.
+15. Edit `/etc/httpd.conf` to set up the FastCGI connection - SSL is highly recommended:
+
+        $domain=rt.domain.com.au
+        server $domain {
+                listen on egress port 80
+                block return 301 "https://$SERVER_NAME$REQUEST_URI"
+                connection max request body 104857600
+        }
+        server $domain {
+                listen on egress tls port 443
+                fastcgi socket "/run/rt/rt-server.sock"
+                log syslog
+                tls {
+                        key "/etc/ssl/private/server.key"
+                        certificate "/etc/ssl/server.crt"
+                }
+                # This bit is crucial to allowing large(r) attachments
+                connection max request body 104857600
+        }
