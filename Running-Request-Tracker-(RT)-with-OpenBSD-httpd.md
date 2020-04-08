@@ -14,7 +14,7 @@ This guide makes the following assumptions:
 ## Get what you need ##
 1. Download the software - RT and the MariaDB server, as well as all of the prerequisites available in packages.
 
-       # ftp https://download.bestpractical.com/pub/rt/release/rt-4.4.1.tar.gz
+       # ftp https://download.bestpractical.com/pub/rt/release/rt-4.4.4.tar.gz
        # pkg_add mariadb_server p5-DBD-mysql p5-Crypt-SSLeay p5-LWP-Protocol-https \
          p5-File-Which p5-Crypt-X509 p5-String-ShellQuote p5-HTML-Mason-PSGIHandler \
          p5-URI p5-CGI-PSGI p5-Data-ICal p5-JSON p5-IPC-Run3 p5-CGI p5-Net-IP \
@@ -31,7 +31,9 @@ This guide makes the following assumptions:
          p5-Convert-Color p5-Email-Address p5-Regexp-Common-net-CIDR p5-Net-CIDR \
          p5-Text-WikiFormat p5-List-MoreUtils p5-Email-Address-List p5-File-ShareDir \
          p5-Devel-StackTrace p5-Plack p5-Locale-Maketext-Fuzzy p5-Module-Pluggable \
-         p5-Convert-ASN1 p5-Data-UUID
+         p5-Convert-ASN1 p5-Data-UUID p5-Business-Hours p5-Data-Page-Pageset \
+         p5-JavaScript-Minifier-XS p5-CSS-Minifier-XS p5-Starlet p5-Mail-Tools \
+         p5-MIME-tools p5-Time-modules p5-DateManip
 
    You can skip the MariaDB server package if the database will be on another server.  If so, skip the next section.
 
@@ -48,38 +50,32 @@ This guide makes the following assumptions:
 ## Prepare to Install ##
 5. Unpack the software.
 
-       # tar zxvf rt-4.4.1.tar.gz
-       # cd rt-4.4.1
+       # tar zxvf rt-4.4.4.tar.gz
+       # cd rt-4.4.4
 
 6. Run `./configure` to configure RT with defaults.  Doing so will install all of the files in /opt/rt4.  Use the `--prefix` option to change this, but the guide will assume you're using the default.
 
-7. Run `make testdeps` to ensure that all dependencies are met.  There will be things missed - some things aren't in ports.
-
-8. If you haven't run CPAN yet, initialise it by typing `cpan`.
-
-9. Type `make fixdeps` to bring in missing dependencies.  Go watch a movie or something - this will take some time.
-
-10. Once complete, type `make testdeps` to ensure that all dependencies are met.  It will say "All dependencies have been found."
+7. Run `make testdeps` to ensure that all dependencies are met.  This should succeed, turns out the packages were in ports after all.
 
 ## Install and Configure ##
 
-11. Install the software by typing `make install`.
+9. Install the software by typing `make install`.
 
-12. Once installation is complete, start a temporary web server for the software.  It will not fork.
+10. Once installation is complete, start a temporary web server for the software.  It will not fork.
 
         # /opt/rt4/sbin/rt-server
 
-13. Log into a web browser and follow the installation process.  Once complete, hit Ctrl+C to shut down the temporary web server.
+11. Log into a web browser and follow the installation process.  Once complete, hit Ctrl+C to shut down the temporary web server.
 
-14. Add the following jobs to cron, to automate email tasks.
+12. Add the following jobs to cron, to automate email tasks.
 
         0 0 * * * root /opt/rt4/sbin/rt-email-digest -m daily
         0 0 * * 0 root /opt/rt4/sbin/rt-email-digest -m weekly
         0 * * * * root /opt/rt4/sbin/rt-email-dashboards
         0 0 * * * root /opt/rt4/sbin/rt-externalize-attachments
 
-15. TODO: Redirect email from smtpd to MailGate.
+13. TODO: Redirect email from smtpd to MailGate.
 
-16. TODO: Add execution script for FastCGI handler
+14. TODO: Add execution script for FastCGI handler
 
-17. TODO: Add httpd.conf lines for RT.
+15. TODO: Add httpd.conf lines for RT.
