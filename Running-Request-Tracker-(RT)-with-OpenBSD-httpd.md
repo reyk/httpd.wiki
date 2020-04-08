@@ -76,7 +76,7 @@ This guide makes the following assumptions:
 
 13. TODO: Redirect email from smtpd to MailGate.
     
-    If you run a third party mail system you wish to use, `doas pkg_add fetchmail` and pipe the emails into `rt-mailgate` with the following `.fetchmailrc`:
+    If you run a third party mail system you wish to use, `doas pkg_add fetchmail` and pipe the emails into `rt-mailgate` with the following `.fetchmailrc` in /var/www:
 
         set logfile /opt/rt4/var/fetchmail.log
         set pidfile /opt/rt4/var/fetchmail.pid
@@ -85,8 +85,38 @@ This guide makes the following assumptions:
                 user "username" password "Not4U2C!" mda "/opt/rt4/bin/rt-mailgate --queue Support --action correspond --url http://rt.domain.com.au"
                 options folder Inbox ssl keep
 
+    Add the following line to `www`'s crontab to ensure this stays running (see point below on why this is not recommended):
 
-14. TODO: Add execution script for FastCGI handler
+        * * * * * fetchmail -d 60
+
+
+14. Set up the FastCGI handler to be run on boot and auto restart on failure.
+
+    **NOTE**: This configuration is not recommended by OpenBSD developers as RT may have failed for a reason and thus should not be allowed to auto restart.  When I have a better method set up, I will document it here.
+
+        #!/bin/sh
+        
+        RT_SOCK=/var/www/run/rt/rt-server.sock
+        
+        if [ -e /opt/rt4/run/restart ]
+        then
+                rm /opt/rt4/run/restart
+                pkill -U www perl>/dev/null
+                sleep 5
+        fi
+        
+        if pgrep -U www perl>/dev/null
+        then
+                sleep 1
+                exit 0
+        fi
+        
+        /opt/rt4/sbin/rt-server.fcgi --socket $RT_SOCK --processes 5 >/dev/null 2>&1 &
+
+    Then add the line below to `www`'s crontab:
+
+        * * * * * /opt/rt4/etc/fcgi-check
+
 
 15. Edit `/etc/httpd.conf` to set up the FastCGI connection - SSL is highly recommended:
 
