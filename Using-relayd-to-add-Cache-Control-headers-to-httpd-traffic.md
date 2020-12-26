@@ -89,6 +89,7 @@ server "example.com" {
 server "www.example.com" {
     listen on 127.0.0.1 port 8082
     root "/htdocs/example.com"
+}
 ```
 
 (In this example `relayd` will look for your tls cert and key at `/etc/ssl/123.456.789.0.crt` and `/etc/ssl/private/123.456.789.0.key`, respectively. Note that in this example we redirect `example.com` to `www.example.com`, and disallow any insecure traffic.)
