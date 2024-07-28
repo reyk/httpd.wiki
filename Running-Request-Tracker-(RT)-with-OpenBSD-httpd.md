@@ -35,7 +35,7 @@ This guide makes the following assumptions:
          p5-JavaScript-Minifier-XS p5-CSS-Minifier-XS p5-Starlet p5-Mail-Tools \
          p5-MIME-tools p5-Time-modules p5-DateManip
 
-   You can skip the MariaDB server package if the database will be on another server.  If so, skip the next section.
+   You can skip the MariaDB server package (and the next section) if the database will be on another server.
 
 ## Prepare the Database ##
 2. Run `doas mysql_install_db` to initialise the databases.
