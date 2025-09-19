@@ -92,27 +92,36 @@ This guide makes the following assumptions:
 
 14. Set up the FastCGI handler to be run on boot and auto restart on failure.
 
-    **NOTE**: This configuration is not recommended by OpenBSD developers as RT may have failed for a reason and thus should not be allowed to auto restart.  When I have a better method set up, I will document it here.
-
-        #!/bin/sh
-        
-        RT_SOCK=/var/www/run/rt/rt-server.sock
-        
-        if [ -e /opt/rt4/run/restart ]
-        then
-                rm /opt/rt4/run/restart
-                pkill -U www perl>/dev/null
-                sleep 5
-        fi
-        
-        if pgrep -U www perl>/dev/null
-        then
-                sleep 1
-                exit 0
-        fi
-        
-        /opt/rt4/sbin/rt-server.fcgi --socket $RT_SOCK --processes 5 >/dev/null 2>&1 &
-
+    ```shell
+    #!/bin/sh
+    
+    RT_SOCK=/var/www/run/rt/rt-server.sock
+    RT_RESTART=/opt/rt4/run/restart
+    RT_NOSTART=/opt/rt4/run/nostart
+    
+    if [ -e "$RT_RESTART" ]
+    then
+        rm "$RT_RESTART"
+        pkill -U www perl>/dev/null
+        sleep 5
+    fi
+    
+    if pgrep -U www perl>/dev/null
+    then
+        # Remove the brake since it's working
+        rm -f "$RT_NOSTART"
+        sleep 1
+        exit 0
+    fi
+    
+    # A brake to prevent the system from starting automatically
+    # after a startup failure
+    [ -e "$RT_NOSTART" ] && exit 0
+    
+    /opt/rt4/sbin/rt-server.fcgi --socket $RT_SOCK --processes 5 >/dev/null 2>&1 &
+    touch "$RT_NOSTART"
+    ```
+    
     Then add the line below to `www`'s crontab:
 
         * * * * * /opt/rt4/etc/fcgi-check
